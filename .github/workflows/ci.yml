@@ -1,0 +1,37 @@
+name: FastAPI CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose
+        run: docker compose config --quiet
+
+      - name: Build Docker image
+        run: docker compose build
+
+      - name: Start service
+        run: docker compose up -d --wait
+
+      - name: Test root endpoint
+        run: curl --fail http://localhost:8000/
+
+      - name: Test health endpoint
+        run: curl --fail http://localhost:8000/health
+
+      - name: Stop service
+        if: always()
+        run: docker compose down
